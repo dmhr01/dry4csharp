@@ -8,7 +8,7 @@ Convert the read-only Java tool `dry4java` (`../dry4java`) into its C# equivalen
 with **high fidelity**. The C# tool analyzes **C# projects**. Preserve class decomposition, the original 
 formulas / heuristics, CLI contract, report format, and exit codes; adapt only the ecosystem adapters. Every Java test 
 gets a faithful C# counterpart with identical verification. Use popular OSS libraries for equivalents (escalate 
-any non-1:1 / multi-candidate / inexact choice to Mr. Das). In addition to these suggest adaptations or enhancements 
+any non-1:1 / multi-candidate / inexact choice to the developer). In addition to these suggest adaptations or enhancements
 for idiomatic C# code. Locked choices, the augmented complexity node set, and approved deliberate departures 
 are in `docs/decisions.md`.
 
@@ -45,7 +45,7 @@ are in `docs/decisions.md`.
 - Risk: Medium-high. Effort: High. **Reject** for the port.
 
 **Recommended: O1** — faithful, minimal, deterministic; the only defensible reading of the fidelity
-contract. (Sub-decision resolved by Mr. Das — **all** C#-only candidate roots are IN; see Risks R3.)
+contract. (Sub-decision resolved by the developer — **all** C#-only candidate roots are IN; see Risks R3.)
 
 ## Slices (Sx)
 
@@ -55,7 +55,7 @@ contract. (Sub-decision resolved by Mr. Das — **all** C#-only candidate roots 
 | S2 | **Analyzer core.** `Location`, `Candidate`, `NormalizedNode`, `CSharpNormalizer`, `Options`, `CSharpDuplicateFinder` (scan → collect → normalize → fingerprint → similarity → sort). Unit tests for normalizer/fingerprints/similarity/options. Builds + tests green. | S1 |
 | S3 | **CLI + output.** `Dry4CSharp` entry (`Main`, format dispatch, `Environment.Exit(2)`, `USAGE`/`--help`), `PrintText`, `FormatCandidate`, `ToEdn`. Output/exit-code unit tests. Builds + tests green. | S2 |
 | S4 | **Test-fidelity port + parity audit.** Faithful 1:1 counterparts of all 9 JUnit tests under the same names; confirm every `dry4java` test maps; align README/docs. Builds + tests green. | S3 |
-| S5 | **Independent evaluation (external).** After the port is complete, a fresh agent on model **gpt-5.6-sol** — briefed with **only** Mr. Das's original Requirements (no design docs, decisions, rationale, or hints) — evaluates the delivered `dry4csharp` and reports whether it meets those requirements. Findings triaged back into the loop. | S4 |
+| S5 | **Independent evaluation (external).** After the port is complete, a fresh agent on model **gpt-5.6-sol** — briefed with **only** the developer's original Requirements (no design docs, decisions, rationale, or hints) — evaluates the delivered `dry4csharp` and reports whether it meets those requirements. Findings triaged back into the loop. | S4 |
 | S5.5 | **Fidelity hardening (from the S5 independent eval).** Address the accepted eval findings: error exit code = 1, HALF_UP text-score rounding, preserve generic type-args inside qualified names, add operator/conversion/destructor/accessor candidate roots, tighten the enum parity test to Java's 0.80. | S5 |
 | S6 | **Real-world application — "rubber meets the road" (FINAL slice).** After everything else is complete and pushed, run the built `dry4csharp` against three real C# codebases — `../crap4csharp`, `../mutate4csharp`, and `../dry4csharp` (self) — capture the duplicate-candidate reports, and triage the findings (duplicates found **and** any tool robustness issues real input surfaces). | S5.5 |
 
@@ -83,7 +83,7 @@ contract. (Sub-decision resolved by Mr. Das — **all** C#-only candidate roots 
 | T18 | S4 | Port `matchesEnumsAndConstantsStructurally` via **R2 option (a)** — a real C# `enum` with several members + relaxed thresholds (asserts enum/`EnumMember` roots match; verifies same intent). | Done | 651ff5b |
 | T19 | S4 | Parity audit: confirm all 9 counterparts present & assertions mapped; align README/docs. | Done | 651ff5b |
 | T20 | S5 | **Independent evaluation:** launch a fresh, context-isolated agent on **gpt-5.6-sol** given exactly two inputs — (1) the verbatim `## Requirements` section of `docs/features/dry4csharp-port.md` and (2) the READ-ONLY `../dry4java` source — and **nothing of ours** (no `decisions.md`, no other feature-file sections, no team rationale, no hints). It evaluates the delivered `dry4csharp` for a full fidelity + requirements assessment and produces a written verdict (meets / gaps / risks). | Done | report |
-| T21 | S5 | **Triage:** JARVIS + Mr. Das review the evaluation; accepted gaps become new tasks/slices, the rest recorded as accepted or deferred. | Done | triaged |
+| T21 | S5 | **Triage:** the Orchestrator + the developer review the evaluation; accepted gaps become new tasks/slices, the rest recorded as accepted or deferred. | Done | triaged |
 | T24 | S5.5 | **Exit code 1** on uncaught CLI/parse errors: catch at the `Main`/`Run` boundary → write the error to stderr and exit **1** (mirrors Java's JVM exit 1); keep the explicit exit **2** for unknown format, 0 for help/success. Prefer a testable `int Run(args)` seam. + test. | Done | 91bdd7b |
 | T25 | S5.5 | **Text-score rounding**: round the score with `MidpointRounding.AwayFromZero` before `F2` so `0.125`→`0.13`, matching Java `%.2f` HALF_UP. + test. | Done | 91bdd7b |
 | T26 | S5.5 | **Qualified-type structure**: stop dropping `QualifiedNameSyntax`/`AliasQualifiedNameSyntax` wholesale — drop only the name/identifier leaves so nested `GenericNameSyntax` type-args survive (`A.B.List<int>` fingerprints its `<int>` shape like bare `List<int>`). + test (qualified vs unqualified parity). | Done | 91bdd7b |
@@ -102,12 +102,12 @@ contract. (Sub-decision resolved by Mr. Das — **all** C#-only candidate roots 
 - **R2 — `matchesEnumsAndConstantsStructurally` has no 1:1 port.** C# enums cannot declare
   constructors, fields, or methods, so the Java sample (enum constants with args + private field +
   constructor) cannot be reproduced, and a minimal C# enum falls below `min-lines 3` / `min-nodes 8`.
-  **Resolved (Mr. Das): option (a)** — a real C# `enum` with several members + relaxed thresholds
+  **Resolved (the developer): option (a)** — a real C# `enum` with several members + relaxed thresholds
   (asserts enum/`EnumMember` roots match). Documented as verifying the same *intent* (enum + constant
   roots match structurally), not the Java sample's exact structure.
 - **R3 — C#-only candidate roots change the result set.** struct / record struct / property /
   anonymous method / delegate / local function / indexer / event have no Java analog. **Resolved
-  (Mr. Das): all IN** — struct, record struct, both lambdas, anonymous method, property, delegate,
+  (the developer): all IN** — struct, record struct, both lambdas, anonymous method, property, delegate,
   local function, indexer, event. Results diverge from `dry4java` by design (accepted).
 - **R4 — Roslyn error-tolerance vs Java fail-fast.** Roslyn never throws on bad syntax. Mitigation:
   throw on any `DiagnosticSeverity.Error`; risk of over/under-failing vs JavaParser on edge inputs is
@@ -134,7 +134,7 @@ contract. (Sub-decision resolved by Mr. Das — **all** C#-only candidate roots 
   the Java sources (no `package`, different imports/using), so counterparts assert the range the C#
   sample actually produces; the preserved behavior is "a cross-file structural duplicate is detected
   with the correct range," not Java's literal `4-7`.
-- **A3 — FluentAssertions** for assertions (decided by Mr. Das — matches `crap4csharp` usage: 11
+- **A3 — FluentAssertions** for assertions (decided by the developer — matches `crap4csharp` usage: 11
   `.Should()` calls, zero `Assert.`); xUnit as the JUnit analog.
 - **A4 — Visibility widened to `public`** where Java used package-private, because `internal` is banned
   and tests exercise `FormatCandidate`/`PrintText`/`ToEdn` directly.
@@ -145,7 +145,7 @@ contract. (Sub-decision resolved by Mr. Das — **all** C#-only candidate roots 
 - **A8 — S5 evaluator gets the requirements + the Java source, and nothing of ours.** The
   gpt-5.6-sol evaluator is given exactly two inputs: (1) the verbatim `## Requirements` section of
   `docs/features/dry4csharp-port.md`, and (2) the READ-ONLY `../dry4java` source (the fidelity
-  reference). It is **not** given `docs/decisions.md`, any other feature-file section, Anders'
+  reference). It is **not** given `docs/decisions.md`, any other feature-file section, the Architect's
   rationale, or any hints — so it can do a full, unbiased fidelity + requirements evaluation of the
   delivered `dry4csharp`.
 - **A9 — S6 dogfood targets** are the sibling C# repos `../crap4csharp` (21 `.cs`), `../mutate4csharp`
@@ -164,33 +164,33 @@ contract. (Sub-decision resolved by Mr. Das — **all** C#-only candidate roots 
 
 ## Notes & Decisions
 
-- **Resolved by Mr. Das:** R3 — all C#-only candidate roots IN; R2 — enum test via option (a) (enum +
+- **Resolved by the developer:** R3 — all C#-only candidate roots IN; R2 — enum test via option (a) (enum +
   relaxed thresholds); A3 — FluentAssertions; R1 — structural-not-literal fingerprints accepted. No
   open blockers.
 - `.github/copilot-instructions.md` slimmed to durable cross-cutting rules + a pointer to
   `docs/decisions.md` (the stale CRAP/coverage wording removed).
-- **RESOLVED (Mr. Das):** S5 evaluator gets **the `## Requirements` section + the read-only
+- **RESOLVED (the developer):** S5 evaluator gets **the `## Requirements` section + the read-only
   `../dry4java` source** (so it can do a full fidelity job) — but **none** of our design/decisions/
   rationale. It judges the delivered `dry4csharp` against the requirements and the Java original.
 - **Slice order:** S5 (independent evaluation) is the last *quality-gate* slice; **S6 (real-world
   application) is the final slice**, run only after S1–S5 are complete and pushed — the true "rubber
   meets the road" validation of the tool on real C# code (including itself).
-- **S2 review (Anders) — non-blocking test nits for S4:** the finder sort test is mildly
+- **S2 review (the Architect) — non-blocking test nits for S4:** the finder sort test is mildly
   self-referential (it re-applies the implementation's own sort keys to build `expected`); and no test
   yet pins an end-to-end fingerprint *string* through `CSharpNormalizer`. Consider a small exact-string
   fingerprint assertion during S4.
-- **S4 review (Anders) — accepted; non-blocking polish:** (a) the parity file intentionally duplicates
+- **S4 review (the Architect) — accepted; non-blocking polish:** (a) the parity file intentionally duplicates
   the S3 `OutputTests` (#7/#8/#9) — the parity suite is the standalone fidelity contract, the units are
   fine-grained; do **not** "dedupe" it. (b) enum test #3 uses `threshold 0.50`, but only `min-lines→1` /
   `min-nodes→2` are load-bearing (both enum & `EnumMember` roots score 1.0) — `0.80` (Java's value)
-  would be strictly more faithful; **optional** Dave tweak. (c) #3 relies on an `EnumMember` normalizing
+  would be strictly more faithful; an **optional** Implementor tweak. (c) #3 relies on an `EnumMember` normalizing
   to exactly 2 nodes — noted so a future normalizer change can't silently drop members. (d) the S2
   end-to-end fingerprint-string nit is now **closed** by `ProducesExactFingerprint…`.
-- **S5 independent eval (gpt-5.6-sol) — triage (T21, Mr. Das):** verdict "with gaps" on an otherwise-green
+- **S5 independent eval (gpt-5.6-sol) — triage (T21, the developer):** verdict "with gaps" on an otherwise-green
   build (42 tests, CLI/exit-2/output correct). **Accepted → S5.5 hardening:** (1) error exit code 1;
   (2) HALF_UP text rounding; (3) qualified-type generic-shape preservation; (4) operator/conversion/
   destructor/accessor roots; (5) enum test #3 → 0.80. **Left as-is (prior rulings / documented):**
-  `ref`≡`int` / `set`≡`init` / `record class`≡`record struct` collapse (Option-A DRY behaviour, Mr. Das);
+  `ref`≡`int` / `set`≡`init` / `record class`≡`record struct` collapse (Option-A DRY behaviour, the developer);
   EDN scientific-notation & `NormalizedNode` reference-equality (R5 / algorithm-irrelevant); `obj/bin`
   scan (D2); analyzer-stack weight (inherited env); exe named `Microsoft.Dry4CSharp` vs `dry4csharp`
   usage (cosmetic).

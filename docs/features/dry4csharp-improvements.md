@@ -7,7 +7,7 @@
 Follow-up work after the faithful `dry4java` → `dry4csharp` port (feature `dry4csharp-port`). The port
 is functionally complete, hardened (S5.5 — the independent-eval fixes), and validated end-to-end on real
 code (S6 dogfood). This feature collects the refinements and deferred items that were consciously **not**
-done during the port, to be designed (with Anders) and prioritized by Mr. Das. Nothing here is a
+done during the port, to be designed (with the Architect) and prioritized by the developer. Nothing here is a
 commitment yet — it is the candidate backlog.
 
 ## Context — S6 dogfood evaluation (carried over from `dry4csharp-port`)
@@ -37,7 +37,7 @@ Ran the built tool against three real C# repos — `../crap4csharp`, `../mutate4
   notation cases) for byte-exact EDN output.
 - **B4 — Finer C# distinctions.** Optionally distinguish `record class` vs `record struct`, parameter
   `ref`/`out`/`in`/`params`, and accessor `set`/`init` — deliberately collapsed under the DRY Option-A
-  ruling (Mr. Das). Revisit only if finer discrimination is desired.
+  ruling (the developer). Revisit only if finer discrimination is desired.
 
 ### Performance / scale
 - **B5 — Parallelize the O(n²) comparison** (was D1) for large repos, preserving determinism &
@@ -50,6 +50,6 @@ Ran the built tool against three real C# repos — `../crap4csharp`, `../mutate4
   program name in the usage string.
 
 ## Notes
-- These are **candidates**, not commitments. Convene Anders to design; Mr. Das prioritizes and scopes a
+- These are **candidates**, not commitments. Convene the Architect to design; the developer prioritizes and scopes a
   slice plan when this feature is picked up.
 - Source of truth for the completed port: `docs/features/dry4csharp-port.md` + `docs/decisions.md`.
