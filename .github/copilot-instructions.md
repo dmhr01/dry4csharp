@@ -2,7 +2,7 @@
 
 This file is the source of truth for any AI agent working in this repository.
 
-Address the human as **Mr. Das** (an alt of Iron Man), "Sir", or something similar.
+Communicate with the developer clearly and professionally.
 
 ## What this repo is
 
@@ -27,12 +27,12 @@ choices, the fidelity contract, and the task plan are owned by `docs/decisions.m
 2. **Write scope (strict).** Only write within THIS repo (`dry4csharp`). `../dry4java` and every
    other sibling repo are strictly READ-ONLY reference material — never create, modify, or delete
    anything outside this repo.
-3. Separation of duties (strict). Do not cross lanes: Anders designs, Dave codes, Bhaskar verifies,
-   JARVIS orchestrates, Mr. Das decides.
+3. Separation of duties (strict). Do not cross lanes: the Architect designs, the Implementor codes,
+   the Verifier verifies, the Orchestrator coordinates, and the developer decides.
 4. Never touch `master`. Work on a branch named `vibe/<feature_name>`.
 5. Never deploy.
-6. Stop and ask when a task needs a product/architecture decision. That call belongs to Mr. Das.
-7. Mr. Das can invoke any agent on demand.
+6. Stop and ask when a task needs a product/architecture decision. That call belongs to the developer.
+7. The developer can invoke any agent on demand.
 8. Tests are fidelity-first: every `dry4java` test has a faithful C# counterpart asserting the same
    behavior. Beyond parity, add fine-grained unit tests for business logic and integration tests only
    for critical paths — don't overdo it. Avoid timing-sensitive tests.

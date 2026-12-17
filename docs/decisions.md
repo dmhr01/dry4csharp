@@ -31,13 +31,13 @@ Locked decisions for the C# port of `dry4java`. Source of truth alongside `docs/
 ## OSS Libraries
 
 Each choice is justified as the 1:1 analog of the corresponding `dry4java` dependency. Items that
-are not a clean 1:1, have multiple viable candidates, or are inexact are flagged **`NEEDS-MR-DAS`**.
+are not a clean 1:1, have multiple viable candidates, or are inexact are flagged **`NEEDS-DEVELOPER-DECISION`**.
 
 | Concern | dry4java | dry4csharp | 1:1? | Notes |
 |---|---|---|---|---|
 | Parser / AST | `com.github.javaparser:javaparser-core` 3.26.3 | **`Microsoft.CodeAnalysis.CSharp` (Roslyn)**, latest 4.x, pinned via lock file | Clean 1:1 | The official, canonical C# syntax parser — the singular JavaParser analog. **Syntax-only** parse (no `Compilation`, no semantic model), mirroring JavaParser used without symbol resolution. `LanguageVersion.Latest` mirrors `LanguageLevel.JAVA_21`. |
 | Test framework | JUnit Jupiter 5.11.4 | **xUnit 2.5.3** (+ `Microsoft.NET.Test.Sdk` 17.8.0, `coverlet.collector`) | Clean 1:1 | Already pinned in `Dry4CSharp.Tests.Common.targets`. `@Test` → `[Fact]`. |
-| Assertions | `org.junit.jupiter.api.Assertions` | **FluentAssertions 7.x** (Apache-2.0 line, pinned `[7.0.0,8.0.0)`) | Inexact | **Decided (Mr. Das): FluentAssertions** — matches `crap4csharp` house usage (11 `.Should()` calls, zero `Assert.`); already pinned + `Using`-imported in `Dry4CSharp.Tests.Common.targets`. Accepted the assertion-style delta from JUnit `assertEquals`. |
+| Assertions | `org.junit.jupiter.api.Assertions` | **FluentAssertions 7.x** (Apache-2.0 line, pinned `[7.0.0,8.0.0)`) | Inexact | **Decided (the developer): FluentAssertions** — matches `crap4csharp` house usage (11 `.Should()` calls, zero `Assert.`); already pinned + `Using`-imported in `Dry4CSharp.Tests.Common.targets`. Accepted the assertion-style delta from JUnit `assertEquals`. |
 | EDN output | **none** — hand-rolled `StringBuilder` in `Dry4Java.toEdn` | **none** — hand-rolled, byte-for-byte mirroring `dry4java` | Clean 1:1 | Deliberately **library-free**. C# EDN libraries exist but would change the exact output layout; using one would break output fidelity. Reproduce `dry4java`'s manual string construction and escaping exactly. |
 | Build/driver | Maven + shade | **`dotnet` / MSBuild**, shared `*.targets` | Adapter | Ecosystem adapter only. Single-file console exe via `dotnet publish` if a jar-equivalent is wanted (defer). |
 
@@ -68,7 +68,7 @@ Adopt-now C# idioms (consistent with `Dry4CSharp.Common.targets`: `Nullable=enab
   comparisons (mirrors Java `String.compareTo`/`equals`, avoids culture surprises).
 - **Stable sort** for results (LINQ `OrderBy`/`ThenBy` chain) to mirror Java's stable `List.sort`.
 
-Decided by Mr. Das (product decision): **all** C#-only **candidate-root** kinds are IN
+Decided by the developer (product decision): **all** C#-only **candidate-root** kinds are IN
 (struct, record struct, property, anonymous method, delegate, local function, indexer, event) — see
 Fidelity mapping. Deferrals: parallelizing the O(n²) comparison, project/solution-aware scanning,
 additional output formats.
@@ -92,7 +92,7 @@ additional output formats.
 | Class decomposition | `Dry4CSharp` (entry + output), `Options`, `CSharpDuplicateFinder`, `CSharpNormalizer`, `NormalizedNode`, `Candidate`, `Location` — 1:1 with `dry4java`. |
 | Visibility | **No `internal`** (guardrail). Java package-private members that tests touch (`FormatCandidate`/`PrintText`/`ToEdn`) become **`public static`**; otherwise keep types `public` or `private` nested (`Entry` stays a `private` nested record). |
 | Exit codes | `0` normal & `--help`; **`2`** unknown `--format`; **`1`** on uncaught CLI/parse exceptions (`int Main` catches → stderr + exit 1, mirroring Java's JVM exit 1). |
-| Entry point | Explicit `public static int Main(string[] args)` + a testable `public static int Run(string[] args)` seam, on a `public static` class (not top-level statements) — for direct test access, deterministic exit codes, and Java parity. `void`→`int Main` ratified by Mr. Das (S5.5). |
+| Entry point | Explicit `public static int Main(string[] args)` + a testable `public static int Run(string[] args)` seam, on a `public static` class (not top-level statements) — for direct test access, deterministic exit codes, and Java parity. `void`→`int Main` ratified by the developer (S5.5). |
 
 ## Fidelity mapping (Java → Roslyn)
 
@@ -114,16 +114,16 @@ additional output formats.
 | `LambdaExpr` | `SimpleLambdaExpressionSyntax`, `ParenthesizedLambdaExpressionSyntax` | **IN** (direct). |
 | `AnnotationDeclaration` (`@interface`) | *none* — C# attribute **types** are ordinary classes (already covered by `ClassDeclarationSyntax`) | **N/A** — no separate root; folded into class. |
 | `InitializerDeclaration` (init blocks) | *none* — C# has no instance/static init **blocks**; `static` ctor is a `ConstructorDeclarationSyntax` | **N/A** — no separate root. |
-| **C#-only:** `StructDeclarationSyntax` | struct type | **IN (Mr. Das)** — structural sibling of class/record. |
+| **C#-only:** `StructDeclarationSyntax` | struct type | **IN (the developer)** — structural sibling of class/record. |
 | **C#-only:** `record struct` | already `RecordDeclarationSyntax` | **IN** with records. |
-| **C#-only:** `AnonymousMethodExpressionSyntax` (`delegate {}`) | pre-lambda equivalent | **IN (Mr. Das)** — lambda-equivalent. |
-| **C#-only:** `PropertyDeclarationSyntax` | C# idiom replacing Java getter/setter+field | **IN (Mr. Das)** — captures a large class of C# duplication (adds a root with no Java analog; results diverge from dry4java by design). |
-| **C#-only:** `DelegateDeclarationSyntax` | type decl, no body | **IN (Mr. Das)** — included for completeness (little body structure, so rarely clears `min-nodes`). |
-| **C#-only:** `LocalFunctionStatementSyntax` | method-like, nested in a body | **IN (Mr. Das)** — no Java analog; included per Mr. Das. |
-| **C#-only:** `IndexerDeclarationSyntax`, `EventDeclarationSyntax`, `EventFieldDeclarationSyntax` | members | **IN (Mr. Das)** — included per Mr. Das (low frequency). |
-| **C#-only (S5.5):** `OperatorDeclarationSyntax`, `ConversionOperatorDeclarationSyntax` | user-defined & conversion operators (method-like `BaseMethodDeclarationSyntax`) | **IN (Mr. Das, S5.5)** — added from the independent-eval triage. |
-| **C#-only (S5.5):** `DestructorDeclarationSyntax` | finalizer (method-like) | **IN (Mr. Das, S5.5)**. |
-| **C#-only (S5.5):** `AccessorDeclarationSyntax` | property/event accessor (`get`/`set`/`init`/…) | **IN (Mr. Das, S5.5)** — individual accessors are independent candidates; not a `MemberDeclarationSyntax`, so no modifier/annotation markers (consistent with the accessor-modifier exclusion). Overlap rule prevents self-pairing with the enclosing property. |
+| **C#-only:** `AnonymousMethodExpressionSyntax` (`delegate {}`) | pre-lambda equivalent | **IN (the developer)** — lambda-equivalent. |
+| **C#-only:** `PropertyDeclarationSyntax` | C# idiom replacing Java getter/setter+field | **IN (the developer)** — captures a large class of C# duplication (adds a root with no Java analog; results diverge from dry4java by design). |
+| **C#-only:** `DelegateDeclarationSyntax` | type decl, no body | **IN (the developer)** — included for completeness (little body structure, so rarely clears `min-nodes`). |
+| **C#-only:** `LocalFunctionStatementSyntax` | method-like, nested in a body | **IN (the developer)** — no Java analog; included per the developer. |
+| **C#-only:** `IndexerDeclarationSyntax`, `EventDeclarationSyntax`, `EventFieldDeclarationSyntax` | members | **IN (the developer)** — included per the developer (low frequency). |
+| **C#-only (S5.5):** `OperatorDeclarationSyntax`, `ConversionOperatorDeclarationSyntax` | user-defined & conversion operators (method-like `BaseMethodDeclarationSyntax`) | **IN (the developer, S5.5)** — added from the independent-eval triage. |
+| **C#-only (S5.5):** `DestructorDeclarationSyntax` | finalizer (method-like) | **IN (the developer, S5.5)**. |
+| **C#-only (S5.5):** `AccessorDeclarationSyntax` | property/event accessor (`get`/`set`/`init`/…) | **IN (the developer, S5.5)** — individual accessors are independent candidates; not a `MemberDeclarationSyntax`, so no modifier/annotation markers (consistent with the accessor-modifier exclusion). Overlap rule prevents self-pairing with the enclosing property. |
 | Top-level statements / `GlobalStatementSyntax` | not declarations | **OUT.** |
 
 ### Normalizer — dropped children (`keepsStructuralChild`)
@@ -160,7 +160,7 @@ Java drops children whose simple name is `SimpleName`, `*LiteralExpr`, `Name`, `
 | `switch:TYPE` | `SwitchEntry.getType()` | `SwitchSectionSyntax` (colon/statement) vs `SwitchExpressionArmSyntax` (arrow/expression) | `"switch:section"` / `"switch:arm"`. *(Redundant with the distinct tags, but emitted for scheme parity.)* |
 | `lambda:parenthesized` | `LambdaExpr.isEnclosingParameters()` | `ParenthesizedLambdaExpressionSyntax` | `"lambda:parenthesized"` (none for `SimpleLambdaExpressionSyntax`). |
 
-**Marker scope (S2 review — decided by Mr. Das).** `modifier:` markers are emitted only for **type
+**Marker scope (S2 review — decided by the developer).** `modifier:` markers are emitted only for **type
 members** (`MemberDeclarationSyntax.Modifiers`) and **local declarations**
 (`LocalDeclarationStatementSyntax`) — faithful to `dry4java`'s two marker sources. Modifiers on nodes
 Java has no analog for — **local functions** & **lambdas** (`static`/`async`), **accessors**
@@ -194,7 +194,7 @@ Ordinal is chosen for correctness/determinism.
 `text`/`edn` dispatch, otherwise `Console.Error.Write("Unknown format: " + format + "\n")` +
 `return 2` (from the testable `int Run`). `--help` prints `USAGE` and returns `0`. Malformed numbers
 throw (`FormatException`) and propagate to `int Main`, which catches → writes the error to stderr and
-**exits 1** (mirrors Java's JVM exit 1). `void`→`int Main` ratified by Mr. Das (S5.5).
+**exits 1** (mirrors Java's JVM exit 1). `void`→`int Main` ratified by the developer (S5.5).
 
 ### Output parity
 - **Text:** empty → `"No duplicate candidates found."`; else per candidate
@@ -205,7 +205,7 @@ throw (`FormatException`) and propagate to `int Main`, which catches → writes 
   `:left-nodes`, `:right-nodes`; file strings escape `\` then `"` (in that order). Layout/indentation
   reproduced exactly from `Dry4Java.toEdn`.
 
-## Deliberate departures (approved by Mr. Das)
+## Deliberate departures (approved by the developer)
 
 The CRAP-era departures (fail-fast on no-coverage; augmented cyclomatic complexity; coverage-key by
 FQN) are **N/A** — there is no coverage or complexity in this tool. The genuine dry-specific departures:
@@ -227,4 +227,4 @@ FQN) are **N/A** — there is no coverage or complexity in this tool. The genuin
    guardrail and the tests exercise those members directly.
 5. **Candidate-root set extended** for C#-only constructs — **all** C#-only roots IN (struct, record
    struct, property, anonymous method, delegate, local function, indexer, event), approved by
-   Mr. Das. See Fidelity mapping.
+   the developer. See Fidelity mapping.
