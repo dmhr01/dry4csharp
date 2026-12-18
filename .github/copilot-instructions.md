@@ -29,7 +29,6 @@ choices, the fidelity contract, and the task plan are owned by `docs/decisions.m
    anything outside this repo.
 3. Separation of duties (strict). Do not cross lanes: the Architect designs, the Implementor codes,
    the Verifier verifies, the Orchestrator coordinates, and the developer decides.
-4. Never touch `master`. Work on a branch named `vibe/<feature_name>`.
 5. Never deploy.
 6. Stop and ask when a task needs a product/architecture decision. That call belongs to the developer.
 7. The developer can invoke any agent on demand.
