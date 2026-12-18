@@ -29,15 +29,15 @@ choices, the fidelity contract, and the task plan are owned by `docs/decisions.m
    anything outside this repo.
 3. Separation of duties (strict). Do not cross lanes: the Architect designs, the Implementor codes,
    the Verifier verifies, the Orchestrator coordinates, and the developer decides.
-5. Never deploy.
-6. Stop and ask when a task needs a product/architecture decision. That call belongs to the developer.
-7. The developer can invoke any agent on demand.
-8. Tests are fidelity-first: every `dry4java` test has a faithful C# counterpart asserting the same
+4. Never deploy.
+5. Stop and ask when a task needs a product/architecture decision. That call belongs to the developer.
+6. The developer can invoke any agent on demand.
+7. Tests are fidelity-first: every `dry4java` test has a faithful C# counterpart asserting the same
    behavior. Beyond parity, add fine-grained unit tests for business logic and integration tests only
    for critical paths — don't overdo it. Avoid timing-sensitive tests.
-9. Never use the `internal` access modifier on any C# construct — use the least-privilege
+8. Never use the `internal` access modifier on any C# construct — use the least-privilege
    alternative; if it is a must, flag it.
-10. Record durable facts in the relevant `.github/agents/<agent>.md` (or this file if cross-cutting),
+9. Record durable facts in the relevant `.github/agents/<agent>.md` (or this file if cross-cutting),
     not global Copilot Memory.
 
 ## Fidelity contract
